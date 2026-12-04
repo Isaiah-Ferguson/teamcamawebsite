@@ -51,7 +51,7 @@ export default function About() {
           <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-12">
             {instructors.map(person => <li key={person.id} id={person.id} className="min-w-0">
               <div className="relative aspect-[5/4] overflow-hidden bg-surface-3 mb-5">
-                <Image src={person.image} alt={person.alt} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className={person.imageFit === "contain" ? "object-contain p-10" : "object-cover"} style={{ objectPosition: person.imagePosition ?? "center 35%" }} />
+                <Image src={person.image} alt={person.alt} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className={person.imageFit === "contain" ? "object-contain p-10" : "object-cover"} style={{ objectPosition: person.imagePosition ?? "center 35%", transformOrigin: person.imagePosition ?? "center 35%", transform: person.imageScale ? `scale(${person.imageScale})` : undefined }} />
               </div>
               <h3 className="font-headline text-3xl font-semibold uppercase mb-1">{person.name}</h3>
               <p className="text-primary text-sm mb-4">{person.role}</p>

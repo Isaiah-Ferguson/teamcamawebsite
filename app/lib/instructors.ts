@@ -8,6 +8,8 @@ export type Instructor = {
   image: string;
   alt: string;
   imagePosition?: string;
+  /** Zoom factor for the cover crop; the focal point stays at imagePosition. */
+  imageScale?: number;
   imageFit?: "cover" | "contain";
   bio: string[];
   programs: ProgramId[];
@@ -90,7 +92,8 @@ export const instructors: Instructor[] = [
     role: "Taekwondo instructor",
     image: "/images/coaches/jay.jpg",
     alt: "Jay, Taekwondo instructor at Team Cama",
-    imagePosition: "center 12%",
+    imagePosition: "42% 45%",
+    imageScale: 1.4,
     programs: ["taekwondo"],
     bio: [],
   },
