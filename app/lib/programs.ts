@@ -229,8 +229,8 @@ export const programs: Program[] = [
     ],
     photos: [
       { image: "/images/gallery/training-samantha-taekwondo-kick.jpg", alt: "Samantha Bautista demonstrating a Taekwondo kick" },
-      { image: "/images/gallery/2011-training-san-juan-kids-taekwondo.jpg", alt: "Kids Taekwondo class at San Juan Avenue" },
-      { image: "/images/gallery/2011-team-san-juan-taekwondo-group.jpg", alt: "Early Team Cama Taekwondo group photo" },
+      { image: "/images/gallery/2026-training-thornton-kids-taekwondo-1.jpg", alt: "A young student kicking the pad in kids Taekwondo class" },
+      { image: "/images/gallery/2026-team-thornton-taekwondo.jpg", alt: "Team Cama Taekwondo team at the Thornton Road gym" },
     ],
   },
 ];
