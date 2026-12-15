@@ -77,9 +77,10 @@ The owner-facing walkthrough lives in the "Team Cama Launch Guide" artifact.
 
 ## Still needs owner input before launch
 
-- Supply biographies for Thomas Bunn, Christian Orellana, Samantha Bautista,
-  and Jay. Jay's portrait is only 265px wide; a larger
-  photo would look sharper on the coach cards.
+- Supply biographies for Samantha Bautista and Jay. Jay's portrait is only
+  265px wide; a larger photo would look sharper on the coach cards.
+- Christian Orellana's bio calls him the current heavyweight Muay Thai
+  champion without naming the organization or title; add it when known.
 - Configure an email delivery provider if inquiries should send within the site.
   Until then, the form only prepares an email draft.
 - Nothing has been published or pushed.
@@ -101,6 +102,31 @@ The owner-facing walkthrough lives in the "Team Cama Launch Guide" artifact.
   `app/lib/journey.ts`. Other pages reuse gallery photos by path. The test suite
   fails if any referenced image is missing or any gallery file is misnamed.
 - The Azure blob container is no longer referenced anywhere and can be retired.
+
+## Header videos
+
+- Each discipline page opens on a silent, looping video behind its heading
+  (`app/components/HeaderVideo.tsx`, paths from `headerVideo()` in
+  `app/lib/programs.ts`). Files live in `public/videos/programs/`:
+  `<slug>.mp4` (720p) and `<slug>-mobile.mp4` (360p, served under 768px), with
+  the first frame as `public/images/programs/<slug>-video-poster.jpg`.
+- `npm run videos` (`scripts/make-header-videos.mjs`, needs ffmpeg) cuts them
+  from the finished wide class videos, which stay outside the repo. Each loop
+  is one five-second moment (a throw, a kick exchange, a sparring kick), kept
+  short on purpose so the page stays light: under 1 MB at 720p, under 0.5 MB
+  for phones. Its last frames dissolve into its first. To pick another moment,
+  edit `from` in the script and rerun.
+- The hero holds only the video and the discipline's name, centered. The name
+  is see-through: a grey layer with `mix-blend-mode: multiply` dims the video
+  everywhere except the white letters (`.name-hero-cutout` in `globals.css`),
+  and an outlined copy on top is the real `<h1>`. A darker grey dims the video
+  more; `#131412` would show it through the letters only.
+- The breadcrumb, the focus line, and the free-class and class-times buttons
+  sit in a row directly under the hero. The description paragraph is no longer
+  shown on this page; the "About the program" copy follows.
+- Playback starts only while the header is on screen, and never for visitors
+  who ask for reduced motion or data saving; they see the poster. The round
+  button in the header's corner pauses and resumes it.
 
 ## Generated social card
 

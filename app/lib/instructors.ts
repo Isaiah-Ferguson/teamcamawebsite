@@ -65,7 +65,11 @@ export const instructors: Instructor[] = [
     alt: "Thomas Bunn, Brazilian Jiu-Jitsu instructor at Team Cama",
     imagePosition: "center 20%",
     programs: ["bjj"],
-    bio: [],
+    bio: [
+      "Tom started his Brazilian Jiu-Jitsu journey in 2012 in the academy's small San Juan Avenue garage and has been training ever since. He was one of the smaller guys on the mat back then, but he always held his own.",
+      "A Bay Area native who grew up in the Mission, Tom now helps instruct the Jiu-Jitsu program.",
+      "His passion and love for the art are easy to see. He knows the old-school players and athletes and the history behind the techniques, and he brings that appreciation for Jiu-Jitsu to every class.",
+    ],
   },
   {
     id: "christian-orellana",
@@ -75,7 +79,11 @@ export const instructors: Instructor[] = [
     alt: "Christian Orellana, Muay Thai instructor at Team Cama, with a championship belt in the ring",
     imagePosition: "center 15%",
     programs: ["muay-thai"],
-    bio: [],
+    bio: [
+      "Christian started at Team Cama in the winter of 2018 and gravitated toward striking naturally. After just one year of training he was already fighting in MMA.",
+      "Today he is the premier Muay Thai fighter out of Team Cama and the current heavyweight Muay Thai champion, with several Muay Thai fights and Jiu-Jitsu competitions to his name.",
+      "A proud Salvadoran raised in the Bay Area, Christian reps both proudly. He is a true student of the game, always studying and always sharpening his craft.",
+    ],
   },
   {
     id: "samantha-bautista",

@@ -7,6 +7,7 @@ import Footer from "../../components/Footer";
 import TrialButton from "../../components/TrialButton";
 import FirstVisit from "../../components/FirstVisit";
 import WeekSchedule from "../../components/WeekSchedule";
+import HeaderVideo from "../../components/HeaderVideo";
 import JsonLd from "../../components/JsonLd";
 import { programPath, programs } from "../../lib/programs";
 import { instructorsFor, introduction } from "../../lib/instructors";
@@ -48,6 +49,7 @@ export default async function ProgramPage({ params }: Props) {
   const path = programPath(program);
   const coaches = instructorsFor(program.id);
   const others = programs.filter(item => item.id !== program.id);
+  const nameType = program.name.length > 12 ? "name-hero-type name-hero-type-long" : "name-hero-type";
 
   return <>
     <Navigation />
@@ -55,25 +57,37 @@ export default async function ProgramPage({ params }: Props) {
       <JsonLd data={programSchema(program)} />
       <JsonLd data={breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Classes", path: "/classes" }, { name: program.name, path }])} />
 
-      <section className="page-intro">
-        <div className="site-container">
-          <nav aria-label="Breadcrumb" className="mb-7">
-            <ol className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] uppercase tracking-widest text-ink-muted">
-              <li><Link href="/" className="hover:text-ink">Home</Link></li>
-              <li aria-hidden="true">/</li>
-              <li><Link href="/classes" className="hover:text-ink">Classes</Link></li>
-              <li aria-hidden="true">/</li>
-              <li aria-current="page" className="text-ink">{program.name}</li>
-            </ol>
-          </nav>
-          <p className="eyebrow text-primary mb-5">{program.focus} · {site.address.city}, {site.address.regionName}</p>
-          <h1 className="page-heading mb-6">{program.name}<span className="text-primary">.</span></h1>
-          <div className="flex flex-col lg:flex-row justify-between gap-7 lg:items-end">
-            <p className="text-ink-muted text-lg leading-relaxed max-w-xl">{program.description}</p>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <TrialButton program={program.name}>Try {program.shortName} free</TrialButton>
-              <Link href="#schedule" className="btn btn-secondary">Class times <span aria-hidden="true">↓</span></Link>
-            </div>
+      {/* Hero: only the video and the discipline's name. The name is cut out of a
+          dim layer, so the footage shows at full strength through the letters; a
+          second, outlined copy on top is the real heading and keeps it legible. */}
+      <section className="name-hero relative isolate overflow-hidden grid">
+        <HeaderVideo {...program.video} />
+        <div aria-hidden="true" className="name-hero-cutout name-hero-cell">
+          <span className={nameType}>{program.name}<span>.</span></span>
+        </div>
+        <div className="name-hero-cell">
+          <h1 className={`${nameType} name-hero-outline`}>{program.name}<span className="name-hero-dot">.</span></h1>
+        </div>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-background to-transparent" />
+      </section>
+
+      <section className="border-b border-rule">
+        <div className="site-container py-6 md:py-7 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div>
+            <nav aria-label="Breadcrumb" className="mb-3">
+              <ol className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] uppercase tracking-widest text-ink-muted">
+                <li><Link href="/" className="hover:text-ink">Home</Link></li>
+                <li aria-hidden="true">/</li>
+                <li><Link href="/classes" className="hover:text-ink">Classes</Link></li>
+                <li aria-hidden="true">/</li>
+                <li aria-current="page" className="text-ink">{program.name}</li>
+              </ol>
+            </nav>
+            <p className="eyebrow text-primary">{program.focus} · {site.address.city}, {site.address.regionName}</p>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <TrialButton program={program.name}>Try {program.shortName} free</TrialButton>
+            <Link href="#schedule" className="btn btn-secondary">Class times <span aria-hidden="true">↓</span></Link>
           </div>
         </div>
       </section>

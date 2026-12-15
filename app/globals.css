@@ -54,6 +54,22 @@ button:not(:disabled), summary { cursor: pointer; }
 .text-link:hover { color: var(--color-accent); border-color: var(--color-accent); }
 .glass-nav { background: rgba(19, 20, 18, 0.94); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
 .hero-shade { background: linear-gradient(90deg, rgba(19,20,18,.9), rgba(19,20,18,.35) 65%, rgba(19,20,18,.1)), linear-gradient(0deg, #131412, transparent 45%); }
+/* Discipline hero. Short enough that the row with the free-class button shows beneath it.
+   Both copies of the name sit in the same grid cell so they line up exactly. */
+.name-hero { min-height: min(23rem, 38svh); }
+@media (min-width: 768px) { .name-hero { min-height: min(26rem, 43svh); } }
+@media (min-width: 1024px) { .name-hero { min-height: min(31rem, 52svh); } }
+.name-hero-cell { grid-area: 1 / 1; display: grid; place-items: center; padding: 5.5rem 1rem 1.5rem; }
+.name-hero-type { font-family: var(--font-headline); font-size: clamp(3.5rem, 15vw, 12rem); font-weight: 700; line-height: .84; letter-spacing: -.02em; text-transform: uppercase; text-align: center; text-wrap: balance; }
+/* A two-word name stays on one line from tablet width up, so every hero is the same height. */
+@media (min-width: 768px) { .name-hero-type-long { font-size: clamp(3rem, 8.6vw, 9rem); } }
+/* Multiply: the grey dims the video behind it, white leaves it untouched, so the letters are windows. */
+.name-hero-cutout { background: #4d4d48; color: #fff; mix-blend-mode: multiply; }
+.name-hero-outline { color: transparent; -webkit-text-stroke: 1px rgba(243, 240, 231, .6); }
+.name-hero-dot { color: var(--color-primary); -webkit-text-stroke: 0; }
+@supports not (mix-blend-mode: multiply) {
+  .name-hero-cutout { background: rgba(19, 20, 18, .6); color: transparent; }
+}
 .hero-wordmark { font-family: var(--font-headline); font-size: clamp(5rem, 16vw, 13rem); font-weight: 700; line-height: .84; letter-spacing: -.035em; text-transform: uppercase; }
 .field { width: 100%; min-height: 3rem; padding: .75rem; border: 1px solid var(--color-rule-strong); border-radius: 2px; background: var(--color-background); color: var(--color-ink); font-size: 1rem; }
 .field::placeholder { color: var(--color-ink-subtle); }

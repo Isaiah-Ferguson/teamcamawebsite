@@ -21,6 +21,8 @@ export type Program = {
   image: string;
   alt: string;
   caption: string;
+  /** Silent looping header video for the program's page; see headerVideo(). */
+  video: HeaderVideo;
   days: string;
   audience: string;
   summary: string[];
@@ -31,6 +33,17 @@ export type Program = {
   faq: [string, string][];
   photos: { image: string; alt: string }[];
 };
+
+export type HeaderVideo = { src: string; mobileSrc: string; poster: string };
+
+/** The files `npm run videos` writes for a program: 720p, 360p for phones, and the first frame. */
+function headerVideo(slug: string): HeaderVideo {
+  return {
+    src: `/videos/programs/${slug}.mp4`,
+    mobileSrc: `/videos/programs/${slug}-mobile.mp4`,
+    poster: `/images/programs/${slug}-video-poster.jpg`,
+  };
+}
 
 export function programPath(program: Pick<Program, "slug">) {
   return `/classes/${program.slug}`;
@@ -104,6 +117,7 @@ export const programs: Program[] = [
     image: "/images/programs/brazilian-jiu-jitsu.jpg",
     alt: "Thomas Bunn training Brazilian Jiu-Jitsu at Team Cama",
     caption: "Thomas Bunn",
+    video: headerVideo("brazilian-jiu-jitsu"),
     days: "Mon, Wed, Fri",
     audience: "All levels welcome",
     summary: ["Mon, Wed, Fri · 5:30–7:15 PM"],
@@ -149,6 +163,7 @@ export const programs: Program[] = [
     image: "/images/programs/muay-thai.jpg",
     alt: "Christian Orellana training Muay Thai at Team Cama",
     caption: "Christian Orellana",
+    video: headerVideo("muay-thai"),
     days: "Mon, Wed, Fri",
     audience: "All levels welcome",
     summary: ["Mon, Wed, Fri · 7:15–8:15 PM"],
@@ -194,6 +209,7 @@ export const programs: Program[] = [
     image: "/images/gallery/2026-training-arath-taekwondo-sparring-2.jpg",
     alt: "Arath throwing a kick during Taekwondo sparring at Team Cama",
     caption: "Arath",
+    video: headerVideo("taekwondo"),
     days: "Tue, Thu, Sat",
     audience: "Kids & adults",
     summary: ["Tue, Thu · Kids 5:15–6:45 PM · Adults 7:00–8:00 PM", "Sat · Kids 9:30–10:15 AM · Adults 10:30–11:30 AM"],

@@ -171,6 +171,16 @@ test("every image the site references exists in public/", async () => {
   }
 });
 
+test("every program page has its header video, phone-sized copy, and poster", () => {
+  for (const program of programs) {
+    for (const src of Object.values(program.video)) {
+      assert.match(src, /^\/[A-Za-z0-9\/.-]+$/, `${src} should be a local path`);
+      assert.ok(existsSync(new URL(`../public${src}`, import.meta.url)), `${src} is missing from public/; run npm run videos`);
+    }
+    assert.ok(program.video.src.includes(program.slug) && program.video.mobileSrc.endsWith("-mobile.mp4"));
+  }
+});
+
 const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
 
 test("button defaults allow responsive visibility utilities to take precedence", () => {
