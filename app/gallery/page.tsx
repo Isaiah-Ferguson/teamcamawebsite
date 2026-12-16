@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Navigation from "../components/Navigation";
 import Footer from "../components/Footer";
 import GalleryGrid from "../components/GalleryGrid";
+import PageIntroPhoto from "../components/PageIntroPhoto";
 import TrialButton from "../components/TrialButton";
 import { loadGalleryItems } from "../lib/gallery-files";
 
@@ -16,11 +17,12 @@ export default function Gallery() {
   return <>
     <Navigation />
     <main id="main" tabIndex={-1}>
-      <section className="page-intro">
+      <section className="page-intro relative isolate overflow-hidden">
+        <PageIntroPhoto src="/images/gallery/2024-competition-allie-winston-match.jpg" alt="Allie Winston competing, seen from above the mat" framing="object-[52%_50%] md:object-[50%_50%]" />
         <div className="site-container">
           <p className="eyebrow text-primary mb-5">The Team Cama archive</p>
           <h1 className="page-heading mb-6">Life on the mat.</h1>
-          <p className="text-ink-muted text-lg leading-relaxed max-w-xl">The training. The competition. The people.<br />Moments from our story, since 2011.</p>
+          <p className="mt-auto text-ink-muted text-base sm:text-lg leading-relaxed max-w-xl md:max-w-sm">The training. The competition. The people.<br />Moments from our story, since 2011.</p>
         </div>
       </section>
       <section className="section-space"><div className="site-container"><GalleryGrid items={items} /></div></section>

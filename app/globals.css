@@ -39,7 +39,44 @@ button:not(:disabled), summary { cursor: pointer; }
 .eyebrow { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; }
 .section-heading { font-family: var(--font-headline); font-size: clamp(2.75rem, 5.5vw, 5rem); font-weight: 600; line-height: 1; letter-spacing: -0.025em; text-transform: uppercase; text-wrap: balance; }
 .page-heading { font-family: var(--font-headline); font-size: clamp(4rem, 9vw, 8rem); font-weight: 600; line-height: 0.95; letter-spacing: -0.025em; text-transform: uppercase; text-wrap: balance; }
-.page-intro { padding-top: clamp(8rem, 12vw, 11rem); padding-bottom: clamp(3rem, 5vw, 5rem); border-bottom: 1px solid var(--color-rule); }
+/* Every page except home opens at one height, taken from the Classes page, whose opening holds the most. The title starts at the same spot on each; what follows it sits on the bottom edge (mt-auto). Change the height here, not on a page. */
+:root { --page-intro-height: 44.25rem; }
+@media (min-width: 560px) { :root { --page-intro-height: 36rem; } }
+@media (min-width: 768px) { :root { --page-intro-height: 34.75rem; } }
+@media (min-width: 1024px) { :root { --page-intro-height: clamp(30.75rem, 12.75rem + 25.5vw, 36.25rem); } }
+.page-intro { display: flex; flex-direction: column; min-height: var(--page-intro-height); padding-top: 8rem; padding-bottom: clamp(3rem, 5vw, 5rem); border-bottom: 1px solid var(--color-rule); }
+.page-intro > .site-container { position: relative; display: flex; flex: 1; flex-direction: column; }
+@media (min-width: 768px) { .page-intro { padding-top: clamp(8.75rem, 12vw, 11rem); } }
+/* The photo in an opening (PageIntroPhoto.tsx): strongest where there is no copy, gone where there is. */
+.page-intro-photo { position: absolute; inset: 0; z-index: -1; filter: grayscale(1) contrast(1.1) brightness(.62); mask-image: linear-gradient(to bottom, rgb(0 0 0 / .05) 27%, #000 50%, #000 62%, rgb(0 0 0 / .1) 80%); }
+@media (min-width: 768px) { .page-intro-photo { left: 40%; mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / .5) 28%, #000 55%), linear-gradient(to bottom, #000 65%, rgb(0 0 0 / .2)); mask-composite: intersect; } }
+/* Three slanted photos in the Classes opening (DisciplinePanels.tsx). The links overlap by the slant and are clipped to it, so each is only clickable where it shows. */
+.discipline-panels { position: relative; flex: 1; min-height: 7rem; margin: 0 -1.5rem 1.5rem; }
+.discipline-panels a { --slant: polygon(26% 0, 99% 0, 74% 100%, 1% 100%); position: absolute; inset-block: 0; width: 40%; overflow: hidden; clip-path: var(--slant); }
+.discipline-panels a:nth-child(1) { --slant: polygon(0 0, 99% 0, 74% 100%, 0 100%); left: 0; }
+.discipline-panels a:nth-child(2) { left: 30%; }
+.discipline-panels a:nth-child(3) { --slant: polygon(26% 0, 100% 0, 100% 100%, 1% 100%); left: 60%; }
+.discipline-panels img { filter: grayscale(1) contrast(1.1) brightness(.68); transition: filter 240ms; }
+.discipline-panels a:is(:hover, :focus-visible) img { filter: grayscale(1) contrast(1.1) brightness(.95); }
+.discipline-panels a::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgb(19 20 18 / .92), transparent 45%); }
+.discipline-name { position: absolute; z-index: 1; bottom: .6rem; left: 13%; max-width: 58%; font-size: .75rem; line-height: 1.3; font-weight: 600; }
+.discipline-panels a:nth-child(1) .discipline-name { left: 1.5rem; }
+.discipline-panels a:hover .discipline-name { color: var(--color-accent); }
+/* The slant would cut off a normal outline, so focus is drawn around the name. */
+.discipline-panels a:focus-visible { outline: none; }
+.discipline-panels a:focus-visible .discipline-name { outline: 2px solid var(--color-ink); outline-offset: 4px; }
+@media (min-width: 768px) {
+  .discipline-intro > .site-container { position: static; }
+  .discipline-intro > .site-container > :not(.discipline-panels) { position: relative; z-index: 1; pointer-events: none; }
+  .discipline-intro > .site-container :is(a, button, div > p) { pointer-events: auto; }
+  .discipline-panels { position: absolute; inset: 5rem 0 0 auto; width: 46%; min-height: 0; margin: 0; }
+  .discipline-panels a:nth-child(1) { --slant: polygon(26% 0, 99% 0, 74% 100%, 1% 100%); }
+  /* The title crosses this one. */
+  .discipline-panels a:nth-child(1) img { filter: grayscale(1) contrast(1.1) brightness(.5); }
+  .discipline-panels a:nth-child(1):is(:hover, :focus-visible) img { filter: grayscale(1) contrast(1.1) brightness(.6); }
+  .discipline-panels a .discipline-name, .discipline-panels a:nth-child(1) .discipline-name { bottom: 1.25rem; left: 11%; font-size: .8125rem; }
+  .discipline-panels a::after { background: linear-gradient(to top, rgb(19 20 18 / .92), transparent 32%); }
+}
 /* Let responsive utilities such as hidden/sm:inline-flex override button defaults. */
 @layer components {
   .btn { display: inline-flex; min-height: 3rem; align-items: center; justify-content: center; gap: 0.75rem; padding: 0.85rem 1.4rem; border: 1px solid transparent; border-radius: 2px; font-size: 0.8125rem; line-height: 1.4; font-weight: 600; white-space: nowrap; transition: background-color 160ms, color 160ms, border-color 160ms; }
@@ -54,23 +91,23 @@ button:not(:disabled), summary { cursor: pointer; }
 .text-link:hover { color: var(--color-accent); border-color: var(--color-accent); }
 .glass-nav { background: rgba(19, 20, 18, 0.94); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
 .hero-shade { background: linear-gradient(90deg, rgba(19,20,18,.9), rgba(19,20,18,.35) 65%, rgba(19,20,18,.1)), linear-gradient(0deg, #131412, transparent 45%); }
-/* Discipline hero. Short enough that the row with the free-class button shows beneath it.
-   Both copies of the name sit in the same grid cell so they line up exactly. */
-.name-hero { min-height: min(23rem, 38svh); }
-@media (min-width: 768px) { .name-hero { min-height: min(26rem, 43svh); } }
-@media (min-width: 1024px) { .name-hero { min-height: min(31rem, 52svh); } }
-.name-hero-cell { grid-area: 1 / 1; display: grid; place-items: center; padding: 5.5rem 1rem 1.5rem; }
-.name-hero-type { font-family: var(--font-headline); font-size: clamp(3.5rem, 15vw, 12rem); font-weight: 700; line-height: .84; letter-spacing: -.02em; text-transform: uppercase; text-align: center; text-wrap: balance; }
-/* A two-word name stays on one line from tablet width up, so every hero is the same height. */
-@media (min-width: 768px) { .name-hero-type-long { font-size: clamp(3rem, 8.6vw, 9rem); } }
-/* Multiply: the grey dims the video behind it, white leaves it untouched, so the letters are windows. */
-.name-hero-cutout { background: #4d4d48; color: #fff; mix-blend-mode: multiply; }
-.name-hero-outline { color: transparent; -webkit-text-stroke: 1px rgba(243, 240, 231, .6); }
-.name-hero-dot { color: var(--color-primary); -webkit-text-stroke: 0; }
-@supports not (mix-blend-mode: multiply) {
-  .name-hero-cutout { background: rgba(19, 20, 18, .6); color: transparent; }
-}
 .hero-wordmark { font-family: var(--font-headline); font-size: clamp(5rem, 16vw, 13rem); font-weight: 700; line-height: .84; letter-spacing: -.035em; text-transform: uppercase; }
+/* Program hero over footage (ActionHero.tsx). It is --page-intro-height tall like every other opening, with the footage filling it below the nav. */
+/* The footage is black and white like the site's other hero photos, with its brightness set per clip (view.light in programs.ts), because the plate above dims it. */
+.loop-hero-film { filter: grayscale(1) contrast(1.15) brightness(var(--view-light)); }
+@media (max-width: 559.98px) { .loop-hero-film { mask-image: linear-gradient(to bottom, #000 70%, transparent); } }
+/* Film grain: a tile of grey noise, centred on mid grey so overlaying it leaves the tones where they are. */
+.loop-hero-grain { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.667 .667 .667 0 -.5 .667 .667 .667 0 -.5 .667 .667 .667 0 -.5 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); mix-blend-mode: overlay; opacity: .28; }
+/* The plate multiplies over the picture: its grey dims the frame, and the title set in it, in the page's own off-white, stays a clear window. */
+.loop-hero-plate { mix-blend-mode: multiply; color: var(--color-ink); background: linear-gradient(to bottom, #2c2c2c, #666 18%, #525252 50%, #262626 74%, #1c1c1c); }
+.loop-hero-word { margin-left: calc(var(--fit-indent, 0) * -1em); font-family: var(--font-headline); font-size: calc(100cqw / var(--fit-stacked)); font-weight: 700; line-height: .86; letter-spacing: -.02em; text-transform: uppercase; white-space: nowrap; }
+.loop-hero-outline { color: transparent; -webkit-text-stroke: 1.25px rgb(243 240 231 / var(--outline, .85)); }
+@media (min-width: 480px) {
+  .loop-hero-word { font-size: calc(100cqw / var(--fit-line)); }
+}
+@media (min-width: 1024px) {
+  .loop-hero-outline { -webkit-text-stroke-width: 1.5px; }
+}
 .field { width: 100%; min-height: 3rem; padding: .75rem; border: 1px solid var(--color-rule-strong); border-radius: 2px; background: var(--color-background); color: var(--color-ink); font-size: 1rem; }
 .field::placeholder { color: var(--color-ink-subtle); }
 .field:focus { border-color: var(--color-accent); outline: 2px solid var(--color-accent); outline-offset: 2px; }

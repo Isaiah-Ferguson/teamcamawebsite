@@ -32,13 +32,13 @@ export default function About() {
   return <>
     <Navigation />
     <main id="main" tabIndex={-1}>
-      <section className="relative isolate overflow-hidden pt-40 pb-16 md:pt-52 md:pb-24 border-b border-rule">
+      <section className="page-intro relative isolate overflow-hidden">
         <Image src="/images/gallery/2023-competition-christian-hand-raised.jpg" alt="A Team Cama competitor celebrating on the mat" fill sizes="100vw" priority className="object-cover object-[center_35%] grayscale -z-20" />
         <div className="absolute inset-0 bg-background/75 -z-10" />
         <div className="site-container">
           <p className="eyebrow text-primary mb-5">Stockton roots. Shared purpose.</p>
-          <h1 className="page-heading max-w-3xl mb-6">A team.<br />Not just a gym.</h1>
-          <p className="text-ink-muted text-lg max-w-xl leading-relaxed">From a small garage to a growing community. The addresses have changed. The work, the people, and the spirit remain.</p>
+          <h1 className="page-heading mb-6">A team. <br className="lg:hidden" />Not just a gym.</h1>
+          <p className="mt-auto text-ink-muted text-base sm:text-lg max-w-xl leading-relaxed">From a small garage to a growing community. The addresses have changed. The work, the people, and the spirit remain.</p>
         </div>
       </section>
       <OurJourney />

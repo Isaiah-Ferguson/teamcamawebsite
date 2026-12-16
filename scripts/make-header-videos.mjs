@@ -18,12 +18,14 @@ const sourceDir = process.argv[2] ?? join(homedir(), "Videos", "Team Cama 60s Vi
 const publicDir = fileURLToPath(new URL("../public/", import.meta.url));
 
 // `from` is where the moment starts, in seconds into the source video. Stay
-// inside one shot. Keep the slug equal to the program's slug.
+// inside one shot. Keep the slug equal to the program's slug. `still` is the
+// moment, in seconds into the finished loop, shown when motion is turned off.
 const loops = [
   // Gi throw: grips, step in, the landing, and the pin.
-  { slug: "brazilian-jiu-jitsu", source: "Team Cama BJJ 60s v2 - Horizontal 16x9 (FilmCraft).mp4", from: 15.4 },
+  { slug: "brazilian-jiu-jitsu", source: "Team Cama BJJ 60s v2 - Horizontal 16x9 (FilmCraft).mp4", from: 15.4, still: 2.98 },
   // Sparring in shin guards: two exchanges of kicks.
-  { slug: "muay-thai", source: "Team Cama Muay Thai 60s - Horizontal 16x9 (FilmCraft).mp4", from: 6.4 },
+  { slug: "muay-thai", source: "Team Cama Muay Thai 60s - Horizontal 16x9 (FilmCraft).mp4", from: 6.4, still: 4 },
+  // Not on the site at present: the Taekwondo page opens on its own clip, public/videos/taekwondo-hero-loop.mp4.
   // Adult sparring: the spinning kick close to the camera, then a second kick.
   { slug: "taekwondo", source: "Team Cama Taekwondo 60s v2 - Horizontal 16x9 (FilmCraft).mp4", from: 39.9 },
 ];
@@ -72,4 +74,9 @@ for (const loop of loops) {
   const poster = join(publicDir, "images", "programs", `${loop.slug}-video-poster.jpg`);
   ffmpeg(["-i", join(publicDir, "videos", "programs", `${loop.slug}.mp4`), "-frames:v", "1", "-q:v", "3", poster]);
   console.log(`poster   ${poster}`);
+  if (loop.still) {
+    const still = join(publicDir, "images", "programs", `${loop.slug}-video-still.jpg`);
+    ffmpeg(["-ss", String(loop.still), "-i", join(publicDir, "videos", "programs", `${loop.slug}.mp4`), "-frames:v", "1", "-q:v", "3", still]);
+    console.log(`still    ${still}`);
+  }
 }

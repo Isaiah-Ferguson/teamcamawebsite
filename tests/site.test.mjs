@@ -160,9 +160,10 @@ test("every photo in the gallery folder follows the naming convention", () => {
 test("every image the site references exists in public/", async () => {
   const referenced = new Set();
   for (const program of programs) { referenced.add(program.image); for (const photo of program.photos) referenced.add(photo.image); }
+  for (const { heroLoop } of programs) { referenced.add(heroLoop.poster); referenced.add(heroLoop.still); }
   for (const person of instructors) referenced.add(person.image);
   for (const era of journey) referenced.add(era.image);
-  const pages = ["../app/page.tsx", "../app/about/page.tsx", "../app/layout.tsx", "../app/components/Footer.tsx", "../app/components/Navigation.tsx"];
+  const pages = ["../app/page.tsx", "../app/about/page.tsx", "../app/gallery/page.tsx", "../app/contact/page.tsx", "../app/layout.tsx", "../app/components/DisciplinePanels.tsx", "../app/components/Footer.tsx", "../app/components/Navigation.tsx"];
   for (const page of pages) for (const match of (await readFile(new URL(page, import.meta.url), "utf8")).matchAll(/"(\/(?:images|[^"\/]+\.(?:png|jpe?g|svg)))[^"]*"/g)) referenced.add(match[1]);
   assert.ok(referenced.size >= 20, "expected more image references");
   for (const src of referenced) {
@@ -171,13 +172,55 @@ test("every image the site references exists in public/", async () => {
   }
 });
 
-test("every program page has its header video, phone-sized copy, and poster", () => {
-  for (const program of programs) {
-    for (const src of Object.values(program.video)) {
-      assert.match(src, /^\/[A-Za-z0-9\/.-]+$/, `${src} should be a local path`);
-      assert.ok(existsSync(new URL(`../public${src}`, import.meta.url)), `${src} is missing from public/; run npm run videos`);
+// The boxes an MP4 file (or one of its boxes) is made of, in order, with where each one's contents sit.
+function mp4Boxes(file, start = 0, end = file.length) {
+  const boxes = [];
+  for (let at = start; at + 8 <= end;) {
+    let size = file.readUInt32BE(at);
+    let header = 8;
+    if (size === 1) { size = Number(file.readBigUInt64BE(at + 8)); header = 16; }
+    if (size === 0) size = end - at;
+    if (size < header) break;
+    boxes.push({ type: file.toString("latin1", at + 4, at + 8), start: at + header, end: at + size });
+    at += size;
+  }
+  return boxes;
+}
+
+// How long a clip runs, in seconds, read from its movie header.
+function mp4Seconds(file) {
+  const moov = mp4Boxes(file).find(box => box.type === "moov");
+  const header = mp4Boxes(file, moov.start, moov.end).find(box => box.type === "mvhd");
+  const wide = file.readUInt8(header.start) === 1;
+  const timescale = file.readUInt32BE(header.start + (wide ? 20 : 12));
+  const length = wide ? Number(file.readBigUInt64BE(header.start + 24)) : file.readUInt32BE(header.start + 16);
+  return length / timescale;
+}
+
+test("every program's hero loop is a light, silent web clip that its title data matches", async () => {
+  for (const { name, heroLoop: loop } of programs) {
+    assert.equal(loop.lines.join(""), name, "the two stacked lines must still spell the program name");
+    assert.ok(loop.fit.stacked > 0 && loop.fit.line > loop.fit.stacked, "one line is wider than either stacked line");
+    assert.ok(loop.fit.indent >= 0 && loop.fit.indent < 0.2, "the gap before the first letter is a small part of an em");
+    assert.ok(loop.alt.length >= 20, "describe the footage for people who cannot see it");
+    const clips = [];
+    for (const src of [loop.video, loop.videoSmall]) {
+      assert.match(src, /^\/videos\/(programs\/)?[a-z0-9-]+\.mp4$/);
+      assert.ok(existsSync(new URL(`../public${src}`, import.meta.url)), `${src} is referenced but missing from public/`);
+      clips.push(await readFile(new URL(`../public${src}`, import.meta.url)));
     }
-    assert.ok(program.video.src.includes(program.slug) && program.video.mobileSrc.endsWith("-mobile.mp4"));
+    const [large, small] = clips;
+    // The loop starts without being asked, so it has to stay light, and lighter again on a phone.
+    assert.ok(large.length <= 3 * 1024 * 1024, `${loop.video} is ${(large.length / 1048576).toFixed(1)} MB; a hero loop should stay under 3 MB`);
+    assert.ok(small.length < large.length, "the copy for narrow screens should be the smaller file");
+    for (const [index, clip] of clips.entries()) {
+      const src = [loop.video, loop.videoSmall][index];
+      const order = mp4Boxes(clip).map(box => box.type);
+      assert.ok(order.includes("moov") && order.indexOf("moov") < order.indexOf("mdat"), `${src} must carry its index before the picture data (ffmpeg -movflags +faststart) so it plays while it downloads`);
+      const moov = mp4Boxes(clip).find(box => box.type === "moov");
+      assert.ok(!clip.subarray(moov.start, moov.end).includes("soun"), `${src} should have no audio track; it only ever plays muted`);
+      assert.ok(loop.hit > 0 && loop.hit < mp4Seconds(clip), `the moment at ${loop.hit}s has to land inside ${src}`);
+    }
   }
 });
 
@@ -186,6 +229,17 @@ const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8
 test("button defaults allow responsive visibility utilities to take precedence", () => {
   assert.match(css, /@layer components\s*\{\s*\.btn\s*\{[^}]*display:\s*inline-flex/);
   assert.equal((css.match(/\.btn\s*\{/g) ?? []).length, 1, "No unlayered button rule may override mobile visibility");
+});
+
+test("every page except home opens at the one shared height", async () => {
+  assert.match(css, /\.page-intro\s*\{[^}]*min-height:\s*var\(--page-intro-height\)/);
+  for (const page of ["classes", "about", "gallery", "contact"]) {
+    const source = await readFile(new URL(`../app/${page}/page.tsx`, import.meta.url), "utf8");
+    assert.match(source, /<section className="page-intro[ "]/, `${page} should open with .page-intro`);
+  }
+  const hero = await readFile(new URL("../app/components/ActionHero.tsx", import.meta.url), "utf8");
+  assert.match(hero, /min-h-\(--page-intro-height\)/);
+  assert.match(await readFile(new URL("../app/classes/[slug]/page.tsx", import.meta.url), "utf8"), /<ActionHero /, "program pages open with ActionHero");
 });
 
 function color(name) {

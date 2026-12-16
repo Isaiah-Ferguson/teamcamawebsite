@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Navigation from "../components/Navigation";
 import Footer from "../components/Footer";
+import DisciplinePanels from "../components/DisciplinePanels";
 import TrialButton from "../components/TrialButton";
 import ClassSchedule from "../components/ClassSchedule";
 import FirstVisit from "../components/FirstVisit";
@@ -18,15 +19,15 @@ export default function Classes() {
   return <>
     <Navigation />
     <main id="main" tabIndex={-1}>
-      <section className="page-intro">
+      <section className="page-intro discipline-intro relative isolate overflow-hidden">
         <div className="site-container">
           <p className="eyebrow text-primary mb-5">The work starts here</p>
           <h1 className="page-heading mb-6">Find your discipline.</h1>
-          <div className="flex flex-col lg:flex-row justify-between gap-7 lg:items-end">
-            <p className="text-ink-muted text-lg leading-relaxed max-w-xl">Strong fundamentals. Purposeful training. Three ways to challenge yourself—and one team in your corner.</p>
-            <div className="flex flex-col sm:flex-row gap-3"><TrialButton /><Link href="#schedule" className="btn btn-secondary">Weekly schedule <span aria-hidden="true">↓</span></Link></div>
+          <DisciplinePanels />
+          <div className="mt-auto flex flex-col items-start gap-6 lg:gap-4 xl:gap-7">
+            <p className="text-ink-muted text-base sm:text-lg leading-relaxed text-pretty max-w-xl md:max-w-[min(36rem,44vw)]">Strong fundamentals. Purposeful training. Three ways to challenge yourself—and one team in your corner.</p>
+            <div className="flex flex-wrap gap-3 w-full sm:w-auto"><TrialButton className="btn btn-primary grow px-3.5 sm:px-[1.4rem]" /><Link href="#schedule" className="btn btn-secondary grow px-3.5 sm:px-[1.4rem]">Weekly schedule <span aria-hidden="true">↓</span></Link></div>
           </div>
-          <nav aria-label="Programs" className="flex flex-wrap gap-x-7 gap-y-2 mt-9">{programs.map(program => <Link key={program.id} href={programPath(program)} className="text-link">{program.name}<span aria-hidden="true">↗</span></Link>)}</nav>
         </div>
       </section>
       <section className="section-space">

@@ -14,6 +14,8 @@ shorter mobile sections replace the dusty-pink treatment.
   dismissal, and focus restoration). The former custom dialog hook was replaced.
 - Visible weekly schedule, one shared source for program data, and beginner FAQs.
 - Confirmed Taekwondo kids and adult times published on every schedule.
+- Each program page opens on a silent training loop with the program name cut
+  out of it, in place of the plain heading (see Hero loops).
 - Photos served from the repo instead of Azure blob storage; 14 new photos added
   to the gallery and the mislabeled no-gi photo moved from Muay Thai to Jiu-Jitsu.
 - One shared inquiry form with program preselection, an explicitly labeled email
@@ -103,30 +105,70 @@ The owner-facing walkthrough lives in the "Team Cama Launch Guide" artifact.
   fails if any referenced image is missing or any gallery file is misnamed.
 - The Azure blob container is no longer referenced anywhere and can be retired.
 
-## Header videos
+## Page openings
 
-- Each discipline page opens on a silent, looping video behind its heading
-  (`app/components/HeaderVideo.tsx`, paths from `headerVideo()` in
-  `app/lib/programs.ts`). Files live in `public/videos/programs/`:
-  `<slug>.mp4` (720p) and `<slug>-mobile.mp4` (360p, served under 768px), with
-  the first frame as `public/images/programs/<slug>-video-poster.jpg`.
-- `npm run videos` (`scripts/make-header-videos.mjs`, needs ffmpeg) cuts them
-  from the finished wide class videos, which stay outside the repo. Each loop
-  is one five-second moment (a throw, a kick exchange, a sparring kick), kept
-  short on purpose so the page stays light: under 1 MB at 720p, under 0.5 MB
-  for phones. Its last frames dissolve into its first. To pick another moment,
-  edit `from` in the script and rerun.
-- The hero holds only the video and the discipline's name, centered. The name
-  is see-through: a grey layer with `mix-blend-mode: multiply` dims the video
-  everywhere except the white letters (`.name-hero-cutout` in `globals.css`),
-  and an outlined copy on top is the real `<h1>`. A darker grey dims the video
-  more; `#131412` would show it through the letters only.
-- The breadcrumb, the focus line, and the free-class and class-times buttons
-  sit in a row directly under the hero. The description paragraph is no longer
-  shown on this page; the "About the program" copy follows.
-- Playback starts only while the header is on screen, and never for visitors
-  who ask for reduced motion or data saving; they see the poster. The round
-  button in the header's corner pauses and resumes it.
+- Every page except home opens at one height, `--page-intro-height` in
+  `app/globals.css`, taken from the Classes page because it holds the most. It
+  changes with the screen width, never from page to page.
+- The eyebrow and title start at the same spot on each page and the rest sits on
+  the bottom edge (`mt-auto`), so a page with less copy has more air between the
+  two. Breadcrumbs sit above the eyebrow, outside the flow.
+- It is a minimum height: longer copy would make that page taller than the rest.
+  After changing an opening's words, compare the pages on a phone and at 1024px,
+  where the fit is tightest.
+
+- Gallery and Visit us each have one photo on the empty side of their opening
+  (`app/components/PageIntroPhoto.tsx`, fades in `.page-intro-photo`). On a wide
+  screen it fills the right and fades out before the copy; on a phone it shows
+  between the title and the text. One photo per page, always black and white and
+  still: motion belongs to the program pages. Pick a photo with one clear subject
+  and open space around it, and nothing bright behind the eyebrow or the copy.
+  Direction: IZANAMI and Lama Lama (one photograph, one statement).
+- Classes opens with three slanted photos, one per program, that link to the
+  program pages (`app/components/DisciplinePanels.tsx`, slant in
+  `.discipline-panels`). From 768px they stand down the right; below that they
+  are a strip between the title and the text. Use photos that are not further
+  down the page. The title crosses the first one, so it is kept darker, and its
+  crest sits just under the words.
+
+## Hero loops
+
+- Each program page opens on a five-second silent loop
+  (`app/components/ActionHero.tsx`, settings in each program's `heroLoop` in
+  `app/lib/programs.ts`). The footage shows only inside the title until the
+  moment lands (a kick, a throw); then the whole frame opens and the title
+  recoils, on every loop. The loop pauses off screen and has its own pause
+  control. With reduced motion there is no video, just a still of the moment;
+  with data saving on, the opening frame shows and the control starts the loop.
+- Direction: Slowly but Surely's picture-filled type and The Edge's full-width
+  condensed word, inside the palette above. The footage is graded black and
+  white in CSS (`.loop-hero-film`), like the home and About hero photos, with a
+  light grain over it, so the only colour is the full stop. The files stay in
+  colour: remove that rule's filter to see them as shot.
+- The Jiu-Jitsu and Muay Thai clips are in `public/videos/programs/`, 720p with a
+  360p copy for phones, with their poster and still in `public/images/programs/`.
+  `npm run videos` (`scripts/make-header-videos.mjs`, needs ffmpeg) cuts them
+  from the finished wide class videos, which stay outside the repo. To pick
+  another moment, edit `from` and `still` in the script, rerun, and update `hit`.
+- Taekwondo uses its own 1080p clip, `public/videos/taekwondo-hero-loop.mp4`. The
+  `taekwondo` files that the script makes in `public/videos/programs/` are not
+  shown anywhere at present.
+- Clips must be web encodes: H.264, no audio track, index first
+  (`ffmpeg -movflags +faststart`), under 3 MB. Never commit a camera original.
+  The test suite checks size, audio, index order, and that `hit` falls inside
+  the clip.
+- `fit` holds three measurements of the title in ems of Barlow Condensed 700,
+  taken from the ink of the letters: its width on one line, the wider line when
+  it stacks on a phone, and the gap before the first letter. Measure them again
+  in the browser if the name or the typeface changes. Muay Thai is the
+  exception: filling the column would make it too tall for the header, so on one
+  wide line it is set at Taekwondo's size.
+- `view` frames and lights each clip: where a phone looks, how far down a desktop
+  band starts (only about two thirds of the frame's height fits), and a
+  brightness. Pale mats need a low one, or the letters go solid white.
+- The opening is as tall as every other page's (see Page openings), with the
+  footage filling it below the nav and the copy set over the picture's dark lower
+  edge. On a phone the footage keeps to the top three fifths and fades out.
 
 ## Generated social card
 

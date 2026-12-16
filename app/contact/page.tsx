@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Navigation from "../components/Navigation";
 import Footer from "../components/Footer";
+import PageIntroPhoto from "../components/PageIntroPhoto";
 import ContactForm from "./ContactForm";
 import { mapsUrl, site } from "../lib/site";
 
@@ -15,11 +16,12 @@ export default function Contact() {
   return <>
     <Navigation />
     <main id="main" tabIndex={-1}>
-      <section className="page-intro">
+      <section className="page-intro relative isolate overflow-hidden">
+        <PageIntroPhoto src="/images/gallery/training-muay-thai-class-lineup.jpg" alt="A Muay Thai class lined up on the mats at Team Cama" framing="object-[62%_50%] md:object-[60%_60%]" />
         <div className="site-container">
           <p className="eyebrow text-primary mb-5">We all start somewhere</p>
           <h1 className="page-heading mb-6">Take the first step.</h1>
-          <p className="text-ink-muted text-lg max-w-xl leading-relaxed">Come meet the team. Find a class that fits. Your first one is on us.</p>
+          <p className="mt-auto text-ink-muted text-base sm:text-lg max-w-xl md:max-w-sm leading-relaxed">Come meet the team. Find a class that fits. Your first one is on us.</p>
           <div className="flex flex-wrap gap-5 mt-5"><a href={`tel:${site.phoneE164}`} className="text-link">Call {site.phone} <span aria-hidden="true">↗</span></a><a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="text-link">Get directions <span aria-hidden="true">↗</span></a></div>
         </div>
       </section>

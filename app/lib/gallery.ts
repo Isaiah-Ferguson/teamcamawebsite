@@ -45,6 +45,7 @@ export const captions: Record<string, string> = {
   "2011-team-san-juan-jiu-jitsu-group.jpg": "Jiu-Jitsu group photo at San Juan Avenue",
   "2026-team-group-photo.jpg": "Team Cama group photo",
   "2026-team-thornton-taekwondo.jpg": "Team Cama Taekwondo team at the Thornton Road gym",
+  "2026-team-tkd-thornton-road.jpg": "Taekwondo coach facing a kids class at the Thornton Road gym",
   "2026-training-arath-taekwondo-sparring.jpg": "Arath sparring in full gear during Taekwondo class",
   "2026-training-arath-taekwondo-sparring-2.jpg": "Arath throwing a kick during Taekwondo sparring",
   "2026-training-thornton-kids-taekwondo-1.jpg": "A young student kicking the pad in kids Taekwondo class",

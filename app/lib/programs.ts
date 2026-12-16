@@ -6,6 +6,37 @@ export type Weekday = (typeof weekdays)[number];
 /** One class session. Times are 12-hour strings like "5:30 PM" so they render as written. */
 export type Session = { days: Weekday[]; start: string; end: string; group: string };
 
+/** A short silent clip that loops behind a program page's title. The files live in public/videos. */
+export type HeroLoop = {
+  /** The program name as it stacks on a phone: ["Taekwon", "do"]. Joined, the two parts spell the name, so a space between them belongs to the first. A short name has one part and never stacks. */
+  lines: [string, string?];
+  /**
+   * The title measured in ems of the display face, full stop included, from the ink of the letters
+   * rather than their boxes: its width on one line, its width stacked (the wider of the two lines),
+   * and the gap the face leaves before the first letter. The page sizes and shifts the title from
+   * these so its outer edges land on the column's. Measure again if the name or the typeface changes.
+   */
+  fit: { line: number; stacked: number; indent: number };
+  /** What the footage shows, for anyone who cannot see it. */
+  alt: string;
+  /** Silent web-encoded MP4, and a smaller copy for narrow screens. Never the camera original. */
+  video: string;
+  videoSmall: string;
+  /** Opening frame of the loop, shown while the clip loads. */
+  poster: string;
+  /** The frame shown in place of the loop when a visitor has motion turned off. */
+  still: string;
+  /**
+   * How the footage is framed and lit. The header cannot show the whole frame: `x` is where a phone looks,
+   * from 0% (left) to 100% (right). `top` is how far down a desktop band starts, as a share of the frame's height.
+   * `light` is a brightness: high enough to read behind the dimmed plate, low enough that pale mats do not
+   * turn the letters solid white.
+   */
+  view: { x: string; top: number; light: number };
+  /** Seconds into the loop when the kick or throw lands. Until then the footage shows only inside the title. */
+  hit: number;
+};
+
 export type Program = {
   id: ProgramId;
   /** URL segment under /classes. Taekwondo keeps the old site's exact path. */
@@ -21,8 +52,6 @@ export type Program = {
   image: string;
   alt: string;
   caption: string;
-  /** Silent looping header video for the program's page; see headerVideo(). */
-  video: HeaderVideo;
   days: string;
   audience: string;
   summary: string[];
@@ -32,18 +61,9 @@ export type Program = {
   highlights: string[];
   faq: [string, string][];
   photos: { image: string; alt: string }[];
+  /** The footage the program's page opens on. */
+  heroLoop: HeroLoop;
 };
-
-export type HeaderVideo = { src: string; mobileSrc: string; poster: string };
-
-/** The files `npm run videos` writes for a program: 720p, 360p for phones, and the first frame. */
-function headerVideo(slug: string): HeaderVideo {
-  return {
-    src: `/videos/programs/${slug}.mp4`,
-    mobileSrc: `/videos/programs/${slug}-mobile.mp4`,
-    poster: `/images/programs/${slug}-video-poster.jpg`,
-  };
-}
 
 export function programPath(program: Pick<Program, "slug">) {
   return `/classes/${program.slug}`;
@@ -117,7 +137,6 @@ export const programs: Program[] = [
     image: "/images/programs/brazilian-jiu-jitsu.jpg",
     alt: "Thomas Bunn training Brazilian Jiu-Jitsu at Team Cama",
     caption: "Thomas Bunn",
-    video: headerVideo("brazilian-jiu-jitsu"),
     days: "Mon, Wed, Fri",
     audience: "All levels welcome",
     summary: ["Mon, Wed, Fri · 5:30–7:15 PM"],
@@ -150,6 +169,17 @@ export const programs: Program[] = [
       { image: "/images/gallery/2012-competition-isaiah-angelo.jpg", alt: "Isaiah Ferguson and Angelo Garcia at a Jiu-Jitsu tournament" },
       { image: "/images/gallery/2022-training-allie-winston-no-gi.jpg", alt: "Allie Winston training no-gi Brazilian Jiu-Jitsu" },
     ],
+    heroLoop: {
+      lines: ["Brazilian ", "Jiu-Jitsu"],
+      fit: { line: 7.25, stacked: 3.53, indent: 0.044 },
+      alt: "Two training partners in blue gis drilling a throw on the mat at Team Cama",
+      video: "/videos/programs/brazilian-jiu-jitsu.mp4",
+      videoSmall: "/videos/programs/brazilian-jiu-jitsu-mobile.mp4",
+      poster: "/images/programs/brazilian-jiu-jitsu-video-poster.jpg",
+      still: "/images/programs/brazilian-jiu-jitsu-video-still.jpg",
+      view: { x: "42%", top: 0.09, light: 0.9 },
+      hit: 2.95,
+    },
   },
   {
     id: "muay-thai",
@@ -163,7 +193,6 @@ export const programs: Program[] = [
     image: "/images/programs/muay-thai.jpg",
     alt: "Christian Orellana training Muay Thai at Team Cama",
     caption: "Christian Orellana",
-    video: headerVideo("muay-thai"),
     days: "Mon, Wed, Fri",
     audience: "All levels welcome",
     summary: ["Mon, Wed, Fri · 7:15–8:15 PM"],
@@ -196,6 +225,18 @@ export const programs: Program[] = [
       { image: "/images/gallery/2021-team-muay-thai-class.jpg", alt: "Team Cama Muay Thai class group photo" },
       { image: "/images/gallery/training-christian-muay-thai-kick.jpg", alt: "Christian Orellana drilling kicks on the pads" },
     ],
+    heroLoop: {
+      lines: ["Muay Thai"],
+      // Its ink is 3.75 ems wide. On one wide line it is set at Taekwondo's size instead: filling the column would make it too tall for the header.
+      fit: { line: 4.42, stacked: 3.75, indent: 0.041 },
+      alt: "Two fighters in gloves and shin guards trading kicks in Muay Thai sparring at Team Cama",
+      video: "/videos/programs/muay-thai.mp4",
+      videoSmall: "/videos/programs/muay-thai-mobile.mp4",
+      poster: "/images/programs/muay-thai-video-poster.jpg",
+      still: "/images/programs/muay-thai-video-still.jpg",
+      view: { x: "40%", top: 0.1, light: 1.2 },
+      hit: 1.7,
+    },
   },
   {
     id: "taekwondo",
@@ -209,7 +250,6 @@ export const programs: Program[] = [
     image: "/images/gallery/2026-training-arath-taekwondo-sparring-2.jpg",
     alt: "Arath throwing a kick during Taekwondo sparring at Team Cama",
     caption: "Arath",
-    video: headerVideo("taekwondo"),
     days: "Tue, Thu, Sat",
     audience: "Kids & adults",
     summary: ["Tue, Thu · Kids 5:15–6:45 PM · Adults 7:00–8:00 PM", "Sat · Kids 9:30–10:15 AM · Adults 10:30–11:30 AM"],
@@ -248,5 +288,16 @@ export const programs: Program[] = [
       { image: "/images/gallery/2026-training-thornton-kids-taekwondo-1.jpg", alt: "A young student kicking the pad in kids Taekwondo class" },
       { image: "/images/gallery/2026-team-thornton-taekwondo.jpg", alt: "Team Cama Taekwondo team at the Thornton Road gym" },
     ],
+    heroLoop: {
+      lines: ["Taekwon", "do"],
+      fit: { line: 4.42, stacked: 3.3, indent: 0.024 },
+      alt: "Arath and Zach sparring in protective gear on the mat at Team Cama",
+      video: "/videos/taekwondo-hero-loop.mp4",
+      videoSmall: "/videos/taekwondo-hero-loop-720.mp4",
+      poster: "/videos/taekwondo-hero-loop.jpg",
+      still: "/videos/taekwondo-hero-kick.jpg",
+      view: { x: "28%", top: 0.155, light: 1.35 },
+      hit: 2.44,
+    },
   },
 ];
