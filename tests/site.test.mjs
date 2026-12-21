@@ -162,7 +162,7 @@ test("every image the site references exists in public/", async () => {
   for (const program of programs) { referenced.add(program.image); for (const photo of program.photos) referenced.add(photo.image); }
   for (const { heroLoop } of programs) { referenced.add(heroLoop.poster); referenced.add(heroLoop.still); }
   for (const person of instructors) referenced.add(person.image);
-  for (const era of journey) referenced.add(era.image);
+  for (const era of journey) { referenced.add(era.model); referenced.add(era.walk.video); referenced.add(era.walk.poster); }
   const pages = ["../app/page.tsx", "../app/about/page.tsx", "../app/gallery/page.tsx", "../app/contact/page.tsx", "../app/layout.tsx", "../app/components/DisciplinePanels.tsx", "../app/components/Footer.tsx", "../app/components/Navigation.tsx"];
   for (const page of pages) for (const match of (await readFile(new URL(page, import.meta.url), "utf8")).matchAll(/"(\/(?:images|[^"\/]+\.(?:png|jpe?g|svg)))[^"]*"/g)) referenced.add(match[1]);
   assert.ok(referenced.size >= 20, "expected more image references");
@@ -221,6 +221,19 @@ test("every program's hero loop is a light, silent web clip that its title data 
       assert.ok(!clip.subarray(moov.start, moov.end).includes("soun"), `${src} should have no audio track; it only ever plays muted`);
       assert.ok(loop.hit > 0 && loop.hit < mp4Seconds(clip), `the moment at ${loop.hit}s has to land inside ${src}`);
     }
+  }
+});
+
+test("every school in Our journey has a model and a light, silent walk-through", async () => {
+  assert.equal(journey.length, 4);
+  for (const { label, model, walk } of journey) {
+    const page = await readFile(new URL(`../public${model}`, import.meta.url));
+    assert.ok(page.length <= 10 * 1024 * 1024, `${label}: the model should stay under 10 MB`);
+    const clip = await readFile(new URL(`../public${walk.video}`, import.meta.url));
+    assert.ok(clip.length <= 4 * 1024 * 1024, `${label}: the walk-through should stay under 4 MB`);
+    const boxes = mp4Boxes(clip), order = boxes.map(box => box.type), moov = boxes.find(box => box.type === "moov");
+    assert.ok(moov && order.indexOf("moov") < order.indexOf("mdat"), `${walk.video} must carry its index first (ffmpeg -movflags +faststart)`);
+    assert.ok(!clip.subarray(moov.start, moov.end).includes("soun"), `${walk.video} should have no audio track`);
   }
 });
 

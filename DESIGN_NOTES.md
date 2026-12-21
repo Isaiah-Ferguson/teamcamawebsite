@@ -99,11 +99,19 @@ The owner-facing walkthrough lives in the "Team Cama Launch Guide" artifact.
   team, events, black-belts), run `npm run images`, optionally add a caption in
   `app/lib/gallery.ts`, and commit `public/images/`. The gallery page reads the
   folder at build time, so no code change is needed.
-- Coach portraits, program hero photos, and journey photos are referenced by
-  path from `app/lib/instructors.ts`, `app/lib/programs.ts`, and
-  `app/lib/journey.ts`. Other pages reuse gallery photos by path. The test suite
+- Coach portraits and program hero photos are referenced by path from
+  `app/lib/instructors.ts` and `app/lib/programs.ts`. Other pages reuse gallery photos by path. The test suite
   fails if any referenced image is missing or any gallery file is misnamed.
 - The Azure blob container is no longer referenced anywhere and can be retired.
+
+## Our journey (Our Story page)
+
+- Each year shows its school as a small 3D model and a silent walk-through video,
+  listed in `app/lib/journey.ts`. Both come from the `team-cama-3d` repo: the
+  models from `node web/build.mjs --mini` (copy `web/dist/mini/` to
+  `public/3d/mini/`), the videos from Blender (`film/walks.json`).
+- The full 3D walk-around pages are not part of the site.
+- `/3d/` is served with `noindex`, because the model pages name the old addresses.
 
 ## Page openings
 
