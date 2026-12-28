@@ -30,7 +30,7 @@ export const journey: JourneyEra[] = [
       "In 2016 we took another step forward and moved to Thornton Road. With upgraded mats and better equipment, we elevated our training experience while staying true to the same hard work, respect, and intensity that built our foundation.",
   },
   {
-    year: "Present",
+    year: "2024",
     label: "Thornton Road, 8855",
     description:
       "We moved into our largest facility yet, marking a new era for the academy. With more space to grow, train, and build community, we keep carrying forward the same spirit that started in that small garage back in 2011.",
