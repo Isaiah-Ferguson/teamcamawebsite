@@ -18,7 +18,7 @@ const { makeContactDraft, contactEmail } = await loadModule("../app/lib/contact.
 const { programs, programPath, formatDays, formatTime, openingHours, weekdays } = await loadModule("../app/lib/programs.ts");
 const { instructors } = await loadModule("../app/lib/instructors.ts");
 const { legacyRedirects } = await loadModule("../app/lib/redirects.ts");
-const { journey } = await loadModule("../app/lib/journey.ts");
+const { journey, film } = await loadModule("../app/lib/journey.ts");
 const { parseGalleryFilename, captions, sortGallery } = await loadModule("../app/lib/gallery.ts");
 
 test("inquiry links target the academy and preserve the selected program", () => {
@@ -162,7 +162,7 @@ test("every image the site references exists in public/", async () => {
   for (const program of programs) { referenced.add(program.image); for (const photo of program.photos) referenced.add(photo.image); }
   for (const { heroLoop } of programs) { referenced.add(heroLoop.poster); referenced.add(heroLoop.still); }
   for (const person of instructors) referenced.add(person.image);
-  for (const era of journey) { referenced.add(era.model); referenced.add(era.walk.video); referenced.add(era.walk.poster); }
+  for (const src of [film.video, film.videoSmall, film.poster]) referenced.add(src);
   const pages = ["../app/page.tsx", "../app/about/page.tsx", "../app/gallery/page.tsx", "../app/contact/page.tsx", "../app/layout.tsx", "../app/components/DisciplinePanels.tsx", "../app/components/Footer.tsx", "../app/components/Navigation.tsx"];
   for (const page of pages) for (const match of (await readFile(new URL(page, import.meta.url), "utf8")).matchAll(/"(\/(?:images|[^"\/]+\.(?:png|jpe?g|svg)))[^"]*"/g)) referenced.add(match[1]);
   assert.ok(referenced.size >= 20, "expected more image references");
@@ -224,17 +224,20 @@ test("every program's hero loop is a light, silent web clip that its title data 
   }
 });
 
-test("every school in Our journey has a model and a light, silent walk-through", async () => {
+test("the Our journey film is a web-sized clip with its sound, and every year has its story", async () => {
   assert.equal(journey.length, 4);
-  for (const { label, model, walk } of journey) {
-    const page = await readFile(new URL(`../public${model}`, import.meta.url));
-    assert.ok(page.length <= 10 * 1024 * 1024, `${label}: the model should stay under 10 MB`);
-    const clip = await readFile(new URL(`../public${walk.video}`, import.meta.url));
-    assert.ok(clip.length <= 4 * 1024 * 1024, `${label}: the walk-through should stay under 4 MB`);
+  for (const era of journey) assert.ok(era.year && era.label && era.description.length > 80);
+  const clips = [];
+  for (const src of [film.video, film.videoSmall]) {
+    const clip = await readFile(new URL(`../public${src}`, import.meta.url));
+    clips.push(clip);
+    assert.ok(clip.length <= 10 * 1024 * 1024, `${src} should stay under 10 MB`);
     const boxes = mp4Boxes(clip), order = boxes.map(box => box.type), moov = boxes.find(box => box.type === "moov");
-    assert.ok(moov && order.indexOf("moov") < order.indexOf("mdat"), `${walk.video} must carry its index first (ffmpeg -movflags +faststart)`);
-    assert.ok(!clip.subarray(moov.start, moov.end).includes("soun"), `${walk.video} should have no audio track`);
+    assert.ok(moov && order.indexOf("moov") < order.indexOf("mdat"), `${src} must carry its index first (ffmpeg -movflags +faststart)`);
+    assert.ok(clip.subarray(moov.start, moov.end).includes("soun"), `${src} should keep its music`);
+    assert.ok(Math.abs(mp4Seconds(clip) - film.seconds) < 1, "the length on the cover should match the film");
   }
+  assert.ok(clips[1].length < clips[0].length, "phones should get the smaller file");
 });
 
 const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");

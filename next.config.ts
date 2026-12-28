@@ -7,11 +7,6 @@ const nextConfig: NextConfig = {
     // All photos are served from public/images; no remote hosts are needed.
     qualities: [75, 90],
   },
-  async headers() {
-    // The 3D models are pages of their own, shown inside Our Story. Their titles carry the academy's old street
-    // addresses, so keep them out of search results, where they could be taken for the current one.
-    return [{ source: "/3d/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex" }] }];
-  },
   async redirects() {
     // Once www.teamcama.com points at Vercel, set CANONICAL_HOST_LIVE=1 in the Vercel
     // project so the *.vercel.app alias stops serving a second copy of the site.

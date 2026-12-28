@@ -106,12 +106,14 @@ The owner-facing walkthrough lives in the "Team Cama Launch Guide" artifact.
 
 ## Our journey (Our Story page)
 
-- Each year shows its school as a small 3D model and a silent walk-through video,
-  listed in `app/lib/journey.ts`. Both come from the `team-cama-3d` repo: the
-  models from `node web/build.mjs --mini` (copy `web/dist/mini/` to
-  `public/3d/mini/`), the videos from Blender (`film/walks.json`).
-- The full 3D walk-around pages are not part of the site.
-- `/3d/` is served with `noindex`, because the model pages name the old addresses.
+- One 42-second film through the four schools, then the story of each year. It
+  replaced the year picker with 3D models and walk-through videos.
+- The film is made in the `team-cama-edit` Remotion project
+  (`node scripts/story-render.mjs --short`). The site carries two H.264 copies,
+  1080p and 720p for phones, both under 10 MB with the index first. They are
+  listed in `app/lib/journey.ts`.
+- The cover is a link to the film that plays it in place, with sound. Nothing
+  downloads until someone clicks.
 
 ## Page openings
 
