@@ -160,9 +160,8 @@ The owner-facing walkthrough lives in the "Team Cama Launch Guide" artifact.
   `npm run videos` (`scripts/make-header-videos.mjs`, needs ffmpeg) cuts them
   from the finished wide class videos, which stay outside the repo. To pick
   another moment, edit `from` and `still` in the script, rerun, and update `hit`.
-- Taekwondo uses its own 1080p clip, `public/videos/taekwondo-hero-loop.mp4`. The
-  `taekwondo` files that the script makes in `public/videos/programs/` are not
-  shown anywhere at present.
+- Taekwondo uses its own 1080p clip, `public/videos/taekwondo-hero-loop.mp4`. Its
+  entry in the script is commented out, so the script makes no unused files.
 - Clips must be web encodes: H.264, no audio track, index first
   (`ffmpeg -movflags +faststart`), under 3 MB. Never commit a camera original.
   The test suite checks size, audio, index order, and that `hit` falls inside

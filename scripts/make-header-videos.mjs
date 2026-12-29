@@ -25,9 +25,9 @@ const loops = [
   { slug: "brazilian-jiu-jitsu", source: "Team Cama BJJ 60s v2 - Horizontal 16x9 (FilmCraft).mp4", from: 15.4, still: 2.98 },
   // Sparring in shin guards: two exchanges of kicks.
   { slug: "muay-thai", source: "Team Cama Muay Thai 60s - Horizontal 16x9 (FilmCraft).mp4", from: 6.4, still: 4 },
-  // Not on the site at present: the Taekwondo page opens on its own clip, public/videos/taekwondo-hero-loop.mp4.
+  // Off, so it makes no unused files: the Taekwondo page opens on its own clip, public/videos/taekwondo-hero-loop.mp4.
   // Adult sparring: the spinning kick close to the camera, then a second kick.
-  { slug: "taekwondo", source: "Team Cama Taekwondo 60s v2 - Horizontal 16x9 (FilmCraft).mp4", from: 39.9 },
+  // { slug: "taekwondo", source: "Team Cama Taekwondo 60s v2 - Horizontal 16x9 (FilmCraft).mp4", from: 39.9 },
 ];
 
 const seconds = 5;
